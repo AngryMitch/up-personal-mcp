@@ -82,6 +82,9 @@ describe("dates", () => {
   const ctx = { env: baseEnv, deps: makeDeps(), deadline: NOW + 1000 };
 
   it("starts a day at local midnight, across a daylight saving change", () => {
+    // Brisbane has no daylight saving: always ten hours ahead of UTC.
+    expect(new Date(startOfDay("2026-11-28", "Australia/Brisbane")).toISOString()).toBe("2026-11-27T14:00:00.000Z");
+    expect(new Date(startOfDay("2026-06-28", "Australia/Brisbane")).toISOString()).toBe("2026-06-27T14:00:00.000Z");
     expect(new Date(startOfDay("2026-11-28", "Australia/Melbourne")).toISOString()).toBe("2026-11-27T13:00:00.000Z");
     expect(new Date(startOfDay("2026-10-04", "Australia/Melbourne")).toISOString()).toBe("2026-10-03T14:00:00.000Z");
     expect(new Date(startOfDay("2026-10-05", "Australia/Melbourne")).toISOString()).toBe("2026-10-04T13:00:00.000Z");
@@ -94,6 +97,35 @@ describe("dates", () => {
     expect(() => resolveRange("2025-11-27", "2026-11-28", ctx)).toThrow("too long");
     expect(() => resolveRange("2026-11-29", "2026-11-28", ctx)).toThrow("must not be after");
     expect(() => resolveRange("2026-02-30", "2026-03-01", ctx)).toThrow("not a real date");
+  });
+
+  it("uses Brisbane when no zone, or an unknown one, is set", () => {
+    for (const TIMEZONE of [undefined, "", "Mars/Olympus"]) {
+      expect(resolveRange(undefined, undefined, { ...ctx, env: { ...baseEnv, TIMEZONE } }).zone).toBe("Australia/Brisbane");
+    }
+    expect(resolveRange(undefined, undefined, { ...ctx, env: { ...baseEnv, TIMEZONE: "Australia/Perth" } }).zone).toBe("Australia/Perth");
+  });
+
+  it("puts a payment at 23:30 Brisbane time on the last day of a month in that month", async () => {
+    // The fake has one at 2026-10-31T13:30:00Z, which is 23:30 on 31 October in Brisbane.
+    const october = await call("list_transactions", { from: "2026-10-01", to: "2026-10-31", text: "midnight snack" });
+    expect(october.data.timezone).toBe("Australia/Brisbane");
+    expect(october.data.transactions).toEqual([expect.objectContaining({ date: "2026-10-31", amount: "-14.50" })]);
+    const detail = await call("get_transaction", { id: october.data.transactions[0].id });
+    expect(detail.data.created_at).toBe("2026-10-31T13:30:00.000Z");
+    expect((await call("list_transactions", { from: "2026-11-01", to: "2026-11-28", text: "midnight snack" })).data.transactions).toEqual([]);
+
+    const spent = async (from: string, to: string, env = baseEnv) =>
+      (await call("summarise_spending", { from, to }, { env })).data.top_merchants.some((m: any) => m.description_from_bank === "Midnight Snack Bar") as boolean;
+    // One-day ranges, so the day's few merchants all fit in the top ten.
+    expect(await spent("2026-10-31", "2026-10-31")).toBe(true);
+    expect(await spent("2026-11-01", "2026-11-01")).toBe(false);
+    expect(await spent("2026-11-01", "2026-11-01", { ...baseEnv, TIMEZONE: "Australia/Melbourne" })).toBe(true);
+
+    // The zone stays a setting: in Melbourne, an hour ahead in summer, the same instant is 1 November.
+    const melbourne = { ...baseEnv, TIMEZONE: "Australia/Melbourne" };
+    const november = await call("list_transactions", { from: "2026-11-01", to: "2026-11-28", text: "midnight snack" }, { env: melbourne });
+    expect(november.data.transactions).toEqual([expect.objectContaining({ date: "2026-11-01" })]);
   });
 
   it("formats cents without rounding", () => {
@@ -135,7 +167,7 @@ describe("list_accounts and get_balance", () => {
 describe("list_transactions", () => {
   it("lists the last 31 days newest first, 25 rows by default, with only the agreed fields", async () => {
     const reply = await call("list_transactions");
-    expect(reply.data).toMatchObject({ from: "2026-10-29", to: "2026-11-28", timezone: "Australia/Melbourne", count: 25, more: true });
+    expect(reply.data).toMatchObject({ from: "2026-10-29", to: "2026-11-28", timezone: "Australia/Brisbane", count: 25, more: true });
     const rows = reply.data.transactions as any[];
     for (const row of rows) {
       const { transfer_between_own_accounts: _transfer, ...rest } = row;
@@ -340,7 +372,7 @@ describe("find_recurring", () => {
         ...[30, 29, 20, 3].map((d) => charge("Corner Shop", d)),
       ],
       NOW,
-      "Australia/Melbourne",
+      "Australia/Brisbane",
     );
     expect(found).toEqual([expect.objectContaining({ description_from_bank: "Weekly Paper", cadence: "weekly", amount_varies: true, times_seen: 4 })]);
   });

@@ -2,7 +2,7 @@ import type { Ctx } from "../../types";
 import { ToolError } from "../../types";
 
 export const DAY_MS = 86_400_000;
-const DEFAULT_ZONE = "Australia/Melbourne";
+const DEFAULT_ZONE = "Australia/Brisbane";
 export const DATE_PATTERN = "^\\d{4}-\\d{2}-\\d{2}$";
 
 /** The configured time zone, or the default when it is missing or unknown. */

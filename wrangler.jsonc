@@ -11,8 +11,9 @@
   "vars": {
     // "1" registers the Up tools; anything else registers none.
     "ENABLE_UP": "1",
-    // Dates in tool arguments and answers are days in this time zone.
-    "TIMEZONE": "Australia/Melbourne",
+    // Dates in tool arguments and answers are days in this time zone. Any IANA
+    // name works, for example "Australia/Melbourne" or "Australia/Perth".
+    "TIMEZONE": "Australia/Brisbane",
     // Calls accepted per minute (per Worker instance).
     "RATE_LIMIT_PER_MINUTE": "60"
   }

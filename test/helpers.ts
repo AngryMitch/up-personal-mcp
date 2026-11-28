@@ -8,7 +8,7 @@ export const TEST_KEY = "test-key-for-unit-tests";
 /** A fixed "now" so made-up data and date maths do not move between runs. */
 export const NOW = Date.parse("2026-11-28T03:00:00Z");
 
-export const baseEnv: Env = { SERVER_KEY: TEST_KEY, ENABLE_UP: "1", UP_FAKE: "1", TIMEZONE: "Australia/Melbourne" };
+export const baseEnv: Env = { SERVER_KEY: TEST_KEY, ENABLE_UP: "1", UP_FAKE: "1", TIMEZONE: "Australia/Brisbane" };
 
 export function makeDeps(over: Partial<Deps> = {}): Deps & { lines: string[] } {
   const lines: string[] = [];

@@ -29,7 +29,8 @@ Not affiliated with or endorsed by Up. MIT licensed.
 | `find_recurring` | Payments that repeat at a steady interval, the usual amount and the next expected date. |
 
 Dates are days (`YYYY-MM-DD`) in the `TIMEZONE` set in `wrangler.jsonc`
-(default `Australia/Melbourne`). A range defaults to the last 31 days and is
+(default `Australia/Brisbane`; change it to any IANA zone name, such as
+`Australia/Melbourne`). A range defaults to the last 31 days and is
 at most 366. Amounts are strings with a currency; negative is money out.
 A merchant's description and a payment's message are someone else's words:
 they come back only in fields named `..._from_bank`, cut at 200 characters.
@@ -152,10 +153,10 @@ account from your login or `CLOUDFLARE_ACCOUNT_ID`.
 
 Answer sizes measured against the fake on 28 November 2026 (`pnpm measure`),
 in characters: `check_connection` 179, `list_accounts` 519, `get_balance` 283,
-`list_transactions` 5,621 at the default 25 rows and 10,852 at the most (50
-rows), `get_transaction` 418, `summarise_spending` 3,388 for 31 days and 3,381
+`list_transactions` 5,620 at the default 25 rows and 10,851 at the most (50
+rows), `get_transaction` 418, `summarise_spending` 3,387 for 31 days and 3,380
 for 366, `list_categories` 1,028 (16 made-up categories; Up has more),
-`find_recurring` 1,045. Not yet measured against the real bank.
+`find_recurring` 1,044. Not yet measured against the real bank.
 
 ## What was checked against Up's documentation
 
