@@ -13,6 +13,9 @@ involved: there are no accounts, no sign-in page and no database.
 - **Holds nothing.** No secret is in this repository, and nothing about your
   money is stored between calls.
 
+It began as a personal tool, set up for use with
+[Ambuity](https://ambuity.app), and works with any MCP client.
+
 Not affiliated with or endorsed by Up. MIT licensed.
 
 ## The tools
@@ -185,7 +188,7 @@ Confirmed and relied on:
 - Paging by following `links.next` until it is `null`; `page[size]` generally
   at most 100. Errors: `401`, `404`, `429` when rate limited, `5xx`.
 
-Where Up differs from this project's brief (`docs/BRIEF.md`, written from memory):
+Where Up differs from what this project first assumed:
 
 1. Up has no text search and no merchant field. `description` is "usually the
    merchant name", so the text match and the merchant totals are worked out
@@ -207,7 +210,7 @@ Not stated in Up's documentation, so assumed here:
   put one in the wrong period.
 - How many requests Up allows before a `429`. It is not published.
 - The shape of a personal access token. The test that scans this repository
-  for one uses the shape the brief gives.
+  for one uses the commonly seen shape.
 
 ## Tests
 
