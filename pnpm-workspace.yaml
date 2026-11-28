@@ -1,0 +1,7 @@
+# A flat node_modules with no symlinks, so the project also installs on
+# drives that cannot hold them (exFAT, some network shares).
+nodeLinker: hoisted
+# The only install scripts allowed to run: wrangler's bundler and local runtime.
+allowBuilds:
+  esbuild: true
+  workerd: true

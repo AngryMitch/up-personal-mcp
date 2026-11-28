@@ -1,0 +1,19 @@
+{
+  // No account id, route or hostname lives here. Wrangler takes the account
+  // from your own login (or CLOUDFLARE_ACCOUNT_ID), and the Worker answers on
+  // its own workers.dev address. Secrets are set with `wrangler secret put`.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "up-personal-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "vars": {
+    // "1" registers the Up tools; anything else registers none.
+    "ENABLE_UP": "1",
+    // Dates in tool arguments and answers are days in this time zone.
+    "TIMEZONE": "Australia/Melbourne",
+    // Calls accepted per minute (per Worker instance).
+    "RATE_LIMIT_PER_MINUTE": "60"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "up-personal-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A small private MCP server on a Cloudflare Worker: read-only tools for your own Up bank account.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "measure": "vitest run test/measure.test.ts --reporter=verbose"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.168.0"
+  }
+}

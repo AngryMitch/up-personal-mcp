@@ -1,0 +1,17 @@
+# Copy to .dev.vars (git-ignored) for local development only.
+# In production every secret is set with `wrangler secret put <NAME>`;
+# never write a real value in this file or anywhere in the repository.
+
+# The key an MCP client presents as "authorization: Bearer <key>".
+# 8 to 1,024 printable characters, no spaces. Make up a local one.
+SERVER_KEY=
+
+# Optional second key accepted during a rotation.
+# SERVER_KEY_NEXT=
+
+# The Up personal access token. Leave empty locally and use the fake below.
+UP_TOKEN=
+
+# "1" answers the Up tools from made-up data inside the Worker and never
+# contacts the bank. For local development only.
+UP_FAKE=1

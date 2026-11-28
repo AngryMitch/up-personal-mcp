@@ -1,0 +1,14 @@
+up-personal-mcp
+Copyright (c) 2026 The up-personal-mcp contributors. MIT licensed (see LICENSE).
+
+The deployed Worker has no runtime dependencies: it is this repository's own
+code and the platform's standard Web APIs.
+
+Development-only dependencies (not shipped in the Worker):
+- wrangler (MIT OR Apache-2.0), Cloudflare
+- typescript (Apache-2.0), Microsoft
+- vitest (MIT), the Vitest contributors
+- @types/node (MIT), DefinitelyTyped contributors
+
+This project is not affiliated with or endorsed by Up or Bendigo and Adelaide
+Bank. "Up" is their trade mark.
