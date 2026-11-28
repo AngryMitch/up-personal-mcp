@@ -1,4 +1,4 @@
-import { handle } from "../src/index";
+import { handle } from "../src/server";
 import { createLimiter } from "../src/limiter";
 import type { Deps, Env } from "../src/types";
 

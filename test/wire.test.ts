@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { handle, MAX_BODY_BYTES } from "../src/index";
+import { handle, MAX_BODY_BYTES } from "../src/server";
 import { PROTOCOL_VERSIONS } from "../src/mcp";
 import { fetchJsonBounded, UpstreamUnavailable } from "../src/upstream";
 import { SERVER_VERSION } from "../src/version";
