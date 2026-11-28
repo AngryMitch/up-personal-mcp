@@ -13,6 +13,11 @@ export interface Env {
   /** IANA time zone for dates. */
   TIMEZONE?: string;
   RATE_LIMIT_PER_MINUTE?: string;
+  /**
+   * Cloudflare's rate limiting binding, counted per caller address before the
+   * key is checked. Optional: without it that brake is simply absent.
+   */
+  ADDRESS_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
 }
 
 /** Everything the code takes from outside, so tests can replace it. */

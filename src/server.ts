@@ -28,6 +28,18 @@ export async function handle(request: Request, env: Env, deps: Deps = defaultDep
   // The only thing answered without the key.
   if (url.pathname === "/health" && request.method === "GET") return json({ status: "ok", version: SERVER_VERSION });
 
+  // A brake on guessing the key: each caller address gets so many requests a
+  // minute, right or wrong, counted by Cloudflare before the key is looked at.
+  if (env.ADDRESS_LIMITER) {
+    let allowed = true;
+    try {
+      allowed = (await env.ADDRESS_LIMITER.limit({ key: request.headers.get("cf-connecting-ip") ?? "unknown" })).success;
+    } catch {
+      // If the limiter itself fails, carry on: the key check below still holds.
+    }
+    if (!allowed) return new Response(null, { status: 429, headers: { "retry-after": "60", "cache-control": "no-store" } });
+  }
+
   // Everything else answers 401 and nothing more until the key is right.
   if (!(await keyAccepted(request.headers.get("authorization"), env))) {
     return new Response(null, { status: 401, headers: { "www-authenticate": "Bearer", "cache-control": "no-store" } });

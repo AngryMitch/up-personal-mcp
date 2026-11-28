@@ -136,8 +136,10 @@ Secrets (set with `wrangler secret put`, never committed): `SERVER_KEY`,
 `UP_TOKEN`, optional `SERVER_KEY_NEXT`.
 
 Plain settings in `wrangler.jsonc`: `ENABLE_UP` (`"1"` registers the Up
-tools), `TIMEZONE`, `RATE_LIMIT_PER_MINUTE` (default 60, counted per Worker
-instance). The file holds no account id, route or hostname: Wrangler takes the
+tools), `TIMEZONE`, `RATE_LIMIT_PER_MINUTE` (accepted calls, default 60,
+counted per Worker instance), and the `ratelimits` entry (requests per caller
+address, 120 a minute; if `wrangler deploy` says its `namespace_id` is taken
+in your account, change it to any other whole number). The file holds no account id, route or hostname: Wrangler takes the
 account from your login or `CLOUDFLARE_ACCOUNT_ID`.
 
 ## Limits it keeps
@@ -149,6 +151,7 @@ account from your login or `CLOUDFLARE_ACCOUNT_ID`.
 | An answer | refused over 15,000 characters; lists stop adding rows at 12,000 |
 | One request to Up | cut after 8 seconds |
 | One tool call | starts no new request to Up after 20 seconds, or after 40 requests |
+| One caller address | 120 requests a minute, counted before the key is checked; then an empty `429` |
 | Log line | time, tool name, outcome, duration. Never arguments, answers or secrets |
 
 Answer sizes measured against the fake on 28 November 2026 (`pnpm measure`),
@@ -210,7 +213,7 @@ Not stated in Up's documentation, so assumed here:
 
 `pnpm test` runs everything with no network: the MCP handshake at each
 protocol version, wrong and missing keys, oversized arguments and bodies, the
-rate cap, a slow upstream cut at the bound, every Up tool against the fake,
+rate limits, a slow upstream cut at the bound, every Up tool against the fake,
 what happens when Up refuses, limits, breaks or stalls, and a scan of the tree
 for anything shaped like a secret. `pnpm typecheck` checks the types.
 

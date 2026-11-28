@@ -135,6 +135,37 @@ describe("the bounds", () => {
     expect((await call("check_connection", { message: 5 })).text).toContain("must be a string");
   });
 
+  it("brakes one address before the key is looked at, right key or wrong", async () => {
+    const counts = new Map<string, number>();
+    const keys: string[] = [];
+    const ADDRESS_LIMITER = {
+      limit: async ({ key }: { key: string }) => {
+        keys.push(key);
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+        return { success: counts.get(key)! <= 3 };
+      },
+    };
+    const env = { ...baseEnv, ADDRESS_LIMITER };
+    const from = (address: string) => ({ "cf-connecting-ip": address });
+    const ping = { jsonrpc: "2.0", id: 1, method: "ping" };
+    const statuses: number[] = [];
+    for (let i = 0; i < 3; i++) statuses.push((await post(ping, { env, key: "wrong-key-entirely", headers: from("203.0.113.7") })).status);
+    const blocked = await post(ping, { env, headers: from("203.0.113.7") });
+    expect([...statuses, blocked.status]).toEqual([401, 401, 401, 429]);
+    expect(await blocked.text()).toBe("");
+    // Another address is not affected, and the limiter only ever sees the address.
+    expect((await post(ping, { env, headers: from("198.51.100.9") })).status).toBe(200);
+    expect(new Set(keys)).toEqual(new Set(["203.0.113.7", "198.51.100.9"]));
+    // /health is not counted.
+    expect((await handle(new Request("https://server.test/health", { headers: from("203.0.113.7") }), env, makeDeps())).status).toBe(200);
+  });
+
+  it("still checks the key when the limiter itself fails", async () => {
+    const env = { ...baseEnv, ADDRESS_LIMITER: { limit: () => Promise.reject(new Error("down")) } };
+    expect((await post({ jsonrpc: "2.0", id: 1, method: "ping" }, { env })).status).toBe(200);
+    expect((await post({ jsonrpc: "2.0", id: 1, method: "ping" }, { env, key: "wrong-key-entirely" })).status).toBe(401);
+  });
+
   it("caps calls per minute", async () => {
     const deps = makeDeps();
     const env = { ...baseEnv, RATE_LIMIT_PER_MINUTE: "3" };

@@ -8,6 +8,12 @@
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
   "observability": { "enabled": true },
+  // A brake on guessing the key: at most this many requests a minute from one
+  // address, with or without the right key. The namespace id is any whole
+  // number not already used for a rate limit in your own Cloudflare account.
+  "ratelimits": [
+    { "name": "ADDRESS_LIMITER", "namespace_id": "1001", "simple": { "limit": 120, "period": 60 } }
+  ],
   "vars": {
     // "1" registers the Up tools; anything else registers none.
     "ENABLE_UP": "1",

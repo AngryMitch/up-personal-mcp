@@ -21,9 +21,11 @@ an empty body until the right key is presented, so nothing about the server
 can be learnt. The only exception is `/health`, which says `ok` and the
 version. The key is compared in constant time: both sides are hashed and the
 hashes compared without stopping early. A server with no key set accepts
-nothing. Not yet built: a limit on wrong-key attempts. The per-minute cap
-counts accepted calls only; put a Cloudflare rate limiting rule in front if
-you want one, and use a long random key so guessing is hopeless.
+nothing. Before the key is looked at, Cloudflare's rate limiting binding
+counts requests per caller address: past 120 a minute an address gets an empty
+`429`, right key or wrong. Cloudflare counts per location and approximately,
+so this is a brake on guessing, not an exact limit; a long random key is what
+makes guessing hopeless.
 
 **Someone who steals the key.** They can read what the tools return and
 nothing more. That is why the tools return little (no account or BSB number,
@@ -60,7 +62,9 @@ an upstream error body.
   and so use the token. Protect that account with two-factor sign-in.
 - The MCP client holds the server key and sees every answer. Use a client you
   trust.
-- The in-memory rate cap is per Worker instance: a brake, not an exact limit.
+- Both rate limits are approximate: the per-address one is counted per
+  Cloudflare location, the per-minute cap on accepted calls per Worker
+  instance. They are brakes, not exact limits.
 
 ## What is never logged or stored
 
