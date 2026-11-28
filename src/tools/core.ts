@@ -1,5 +1,6 @@
 import type { Tool } from "../types";
 import { SERVER_NAME, SERVER_VERSION } from "../version";
+import { upMode, upReachable } from "./up/client";
 
 /**
  * The one tool that is always there: it proves the connection works and says
@@ -17,12 +18,17 @@ export const checkConnection: Tool = {
     additionalProperties: false,
   },
   async run(args, ctx) {
+    const mode = upMode(ctx.env);
+    const up =
+      mode === "off"
+        ? { state: "off" }
+        : { state: mode === "fake" ? "on_with_made_up_data" : "on", bank_reachable: await upReachable(ctx) };
     return {
       ok: true,
       server: SERVER_NAME,
       version: SERVER_VERSION,
       time: new Date(ctx.deps.now()).toISOString(),
-      tool_sets: { up: { state: "off" } },
+      tool_sets: { up },
       ...(typeof args.message === "string" ? { echo: args.message } : {}),
     };
   },
